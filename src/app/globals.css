@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+
+  /* Colors from the Figma landing page */
+  --color-ink: #151516;
+  --color-muted: #707070;
+  --color-faint: #c2c2c2;
+  --color-panel: #f9f9f9;
+  --color-chip: #eaeaea;
+  --color-accent: #0040ff;
+
+  /* Landing page breakpoints:
+     < tablet          stacked mobile layout ("Even Smaller" frame)
+     tablet..desktop   two columns, panel left ("Small" frame)
+     desktop..wide     three columns, name shortened to "Keyaan"
+     >= wide           three columns, full name */
+  --breakpoint-phone: 25rem; /* 400px: below this the name shortens on mobile */
+  --breakpoint-tablet: 40rem; /* 640px */
+  --breakpoint-desktop: 56.25rem; /* 900px */
+  --breakpoint-wide: 85rem; /* 1360px */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Prompt cycle states, set as data-phase on <main> by PromptCycle:
+   dimmed:    page is in its dark "Select a Project" colors
+   prompting: the prompt words are showing */
+@custom-variant dimmed (&:where([data-phase="dimmed"] *, [data-phase="prompt"] *));
+@custom-variant prompting (&:where([data-phase="prompt"] *));
+
+/* Project list indent push during the prompt: in, then back */
+@keyframes nudge {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  40% {
+    translate: 8px 0;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* -1% tracking by default. Set per element so it scales with each element's
+   own font size; in the base layer so Tailwind tracking-* utilities still win. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    letter-spacing: -0.04em;
+  }
 }
