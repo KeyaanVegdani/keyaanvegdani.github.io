@@ -3,13 +3,19 @@
 @theme inline {
   --font-sans: var(--font-inter);
 
-  /* Colors from the Figma landing page */
+  /* Colors from the Figma landing page (slides use the light ones) */
   --color-ink: #151516;
   --color-muted: #707070;
   --color-faint: #c2c2c2;
   --color-panel: #f9f9f9;
   --color-chip: #eaeaea;
   --color-accent: #0040ff;
+
+  /* Night look (Figma 444-17213), behind the "f" key for now */
+  --color-lime: #bdec10;
+  --color-mist: #a0a5ba; /* name, project list */
+  --color-haze: #c4c8d8; /* links */
+  --color-dusk: #4a5070; /* faded back during the prompt */
 
   /* Landing page breakpoints:
      < tablet          stacked mobile layout ("Even Smaller" frame)
@@ -22,11 +28,102 @@
   --breakpoint-wide: 85rem; /* 1360px */
 }
 
-/* Prompt cycle states, set as data-phase on <main> by PromptCycle:
+/* Prompt cycle states, set as data-phase on <main> by LandingShell:
    dimmed:    page is in its dark "Select a Project" colors
    prompting: the prompt words are showing */
 @custom-variant dimmed (&:where([data-phase="dimmed"] *, [data-phase="prompt"] *));
 @custom-variant prompting (&:where([data-phase="prompt"] *));
+
+/* Set as data-project-hover on <main> by LandingShell while a project is hovered */
+@custom-variant hovering (&:where([data-project-hover] *));
+
+/* The night look (Figma 444-17213), toggled with the "f" key (theme-key.tsx)
+   as data-theme="night" on <html>. Uses :is() rather than :where() so its
+   colors win over the light ones, the dimmed and project ones included. */
+@custom-variant night (&:is([data-theme="night"] *));
+
+/* Set as data-page="project" on <main> by LandingShell on a project page */
+@custom-variant project (&:where([data-page="project"] *));
+/* Leaving a project page (leave-project.ts): slide content fades out */
+@custom-variant leaving (&:where([data-leaving] *));
+
+/* Project page content arriving after the panel has moved into place.
+   Content waits at opacity 0 until the page layout takes over. */
+@keyframes content-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    translate: 0 0;
+  }
+}
+
+/* Featured video swap, back to back with no overlap: the old video blurs
+   out over the first half, then the new one blurs in over the second */
+@keyframes video-out {
+  0% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  45%,
+  100% {
+    opacity: 0;
+    filter: blur(24px);
+  }
+}
+@keyframes video-in {
+  0%,
+  50% {
+    opacity: 0;
+    filter: blur(24px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* Curved moves (see motion.tsx): x and y run as separate animations on
+   nested elements with different easings, so the path bends instead of
+   cutting a straight diagonal. Positions come from --x0/--x1 and --y0/--y1.
+   "out" and "in" are identical but separately named, so switching direction
+   restarts the animation. */
+@keyframes arc-out-x {
+  from {
+    translate: var(--x0) 0;
+  }
+  to {
+    translate: var(--x1) 0;
+  }
+}
+@keyframes arc-in-x {
+  from {
+    translate: var(--x0) 0;
+  }
+  to {
+    translate: var(--x1) 0;
+  }
+}
+@keyframes arc-out-y {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
+@keyframes arc-in-y {
+  from {
+    translate: 0 var(--y0);
+  }
+  to {
+    translate: 0 var(--y1);
+  }
+}
 
 /* Project list indent push during the prompt: in, then back */
 @keyframes nudge {
@@ -39,10 +136,35 @@
   }
 }
 
+/* Night landing (Figma 444-17213): a sky fading from near black to dusk,
+   pinned to the window so it stays put as project pages scroll */
+@utility bg-night {
+  background-color: #030609;
+  background-image: linear-gradient(
+    180deg,
+    #030609 23.28%,
+    #343d68 69.3%,
+    #8f95ad 97.6%
+  );
+  background-attachment: fixed;
+}
+
+/* Frosted glass: a faint fill, a hairline edge and a soft inner glow */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.02);
+  backdrop-filter: blur(5px);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 0 27.1px rgb(255 255 255 / 0.05);
+}
+
 body {
   background: #ffffff;
   color: var(--color-ink);
   font-family: var(--font-inter), system-ui, sans-serif;
+}
+[data-theme="night"] body {
+  background: #030609;
 }
 
 /* -1% tracking by default. Set per element so it scales with each element's
